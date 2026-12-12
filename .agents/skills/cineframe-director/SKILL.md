@@ -23,7 +23,7 @@ Resolve `<repo>` dynamically (never hardcode a user-specific desktop path):
 ## 6 Non-Negotiable Studio Laws
 
 1. **Deterministic Physics & State (`hf-seek` Safe):** HyperFrames seeks frames in arbitrary order (e.g., frame `140` then frame `12`). Every Three.js transform/shader MUST use either **(a) pure math `f(t)`** or **(b) pre-baked simulation cache** (`CineFrame.bakeSimulation` stepped headlessly at fixed `1/60s` on init, reading `frames[currentFrame]` inside `hf-seek`). Never use `delta` accumulators, live physics ticks, `Math.random()`, or `setTimeout`.
-2. **Per-Scene Sub-Compositions:** Never put multiple scenes into one monolithic `index.html`. Map every beat in `audio/manifest.json` to an isolated sub-composition (`scenes/01_hook.html`, `scenes/02_mechanism.html`, ...) stitched by root `index.html` (`data-composition-src`).
+2. **Per-Scene Sub-Compositions:** Never put multiple scenes into one monolithic `index.html`. Map every beat in `audio/manifest.json` to an isolated sub-composition (`scenes/01_hook.html`, `scenes/02_mechanism.html`, ...) stitched by the root `index.html` (`data-composition-src`).
 3. **Pluggable TTS + Forced Alignment Only:** Use **Kokoro-82M** for fast free local drafts (or Broadcast SAPI fallback offline) and pluggable cloud APIs (**ElevenLabs `/with-timestamps`** or **Fish Audio**) for production renders. Never use retired Chatterbox, and never rely on plain Whisper word timestamps—use **WhisperX** (`faster-whisper` + `wav2vec2` forced alignment) or native TTS phoneme boundaries (`< 15ms` drift).
 4. **Broadcast Audio Mixing & SFX Bus:** Normalize narration to **`-14 LUFS`** (`-1.5 dBTP`), auto-duck ambient score beds by **`-18 to -24 dB`** on voice activity, and hard-cap SFX peaks at **`-10 dB` relative to speech**.
 5. **Registry Blocks Before Custom 2D Code:** Check HyperFrames' `/hyperframes-registry` (`npx hyperframes catalog` / `npx hyperframes add <block>`) and `CineFrameRegistry` (`engine/cineframe-registry.js`) before hand-coding charts, maps, titles, captions, or transitions.
@@ -75,7 +75,7 @@ Resolve `<repo>` dynamically (never hardcode a user-specific desktop path):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File "<repo>/scripts/capture-qa-frames.ps1" -ProjectDir "<project>"
      ```
-     *(Pass `-Scene "scenes/03_mechanism.html"` to re-verify a single patched scene in isolation.)*
+     *(Pass `-Scene "scenes/03_mechanism.html"` to re-verify a single patched scene in isolation. On macOS/Linux, run `python3 "<repo>/scripts/render_chrome.py" --project "<project>" --mode qa`.)*
   2. Verify `0` errors in `<project>/out/qa-report.json` AND inspect every PNG in `<project>/out/qa-frames/` via `read_file` against the 7-Dimension Rubric.
 - **Exit Gate:** Mean score `>= 8.5/10`, zero dimension `< 8.0/10`, zero HUD overlaps or safe-zone breaches.
 
@@ -85,6 +85,7 @@ Resolve `<repo>` dynamically (never hardcode a user-specific desktop path):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File "<repo>/scripts/render-mp4.ps1" -ProjectDir "<project>" -OutputFile "<project>\out\final.mp4" -Fps 30
      ```
+     *(On macOS/Linux: `python3 "<repo>/scripts/render_chrome.py" --project "<project>" --mode render --fps 30`.)*
   2. Optional live Director Studio server (`BypassSandbox: true` if user opens in Chrome):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File "<repo>/scripts/studio.ps1" -ProjectDir "<project>" -Port 8788

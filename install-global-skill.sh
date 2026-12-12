@@ -3,6 +3,22 @@
 set -euo pipefail
 
 BUNDLE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMP_EXTRACT=""
+cleanup() { [[ -n "${TEMP_EXTRACT}" && -d "${TEMP_EXTRACT}" ]] && rm -rf "${TEMP_EXTRACT}"; }
+trap cleanup EXIT
+
+# Auto-extract cineframe-director-portable.zip if running from a shallow repo clone where engine/ is zipped
+if [[ ! -d "${BUNDLE_ROOT}/engine" ]]; then
+  ZIP_CAND=""
+  [[ -f "${BUNDLE_ROOT}/cineframe-director-portable.zip" ]] && ZIP_CAND="${BUNDLE_ROOT}/cineframe-director-portable.zip"
+  [[ -z "${ZIP_CAND}" && -f "${BUNDLE_ROOT}/dist/cineframe-director-portable.zip" ]] && ZIP_CAND="${BUNDLE_ROOT}/dist/cineframe-director-portable.zip"
+  if [[ -n "${ZIP_CAND}" ]]; then
+    TEMP_EXTRACT="$(mktemp -d)"
+    python3 -m zipfile -e "${ZIP_CAND}" "${TEMP_EXTRACT}"
+    [[ -d "${TEMP_EXTRACT}/cineframe-director/engine" ]] && BUNDLE_ROOT="${TEMP_EXTRACT}/cineframe-director"
+  fi
+fi
+
 if [[ -f "${BUNDLE_ROOT}/.agents/skills/cineframe-director/SKILL.md" ]]; then
   SKILL_SRC="${BUNDLE_ROOT}/.agents/skills/cineframe-director"
 elif [[ -f "${BUNDLE_ROOT}/SKILL.md" ]]; then

@@ -21,6 +21,25 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $BundleRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition
+$TempExtractDir = $null
+
+# If cloned from GitHub where runtime folders are inside cineframe-director-portable.zip, auto-unpack via .NET ZipFile (100% headless-agent safe, avoids Expand-Archive Write-Progress bug!)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (-not (Test-Path -LiteralPath (Join-Path $BundleRoot 'engine')) -and
+    (Test-Path -LiteralPath (Join-Path $BundleRoot 'cineframe-director-portable.zip'))) {
+    $TempExtractDir = Join-Path $env:TEMP ("cineframe_install_" + [Guid]::NewGuid().ToString("N"))
+    [System.IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $BundleRoot 'cineframe-director-portable.zip'), $TempExtractDir)
+    if (Test-Path -LiteralPath (Join-Path $TempExtractDir 'cineframe-director\engine')) {
+        $BundleRoot = Join-Path $TempExtractDir 'cineframe-director'
+    }
+} elseif (-not (Test-Path -LiteralPath (Join-Path $BundleRoot 'engine')) -and
+          (Test-Path -LiteralPath (Join-Path $BundleRoot 'dist\cineframe-director-portable.zip'))) {
+    $TempExtractDir = Join-Path $env:TEMP ("cineframe_install_" + [Guid]::NewGuid().ToString("N"))
+    [System.IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $BundleRoot 'dist\cineframe-director-portable.zip'), $TempExtractDir)
+    if (Test-Path -LiteralPath (Join-Path $TempExtractDir 'cineframe-director\engine')) {
+        $BundleRoot = Join-Path $TempExtractDir 'cineframe-director'
+    }
+}
 
 # Support running either from the full git repo (.agents\skills\cineframe-director) or from an extracted portable zip root
 $SkillSourceDir = Join-Path $BundleRoot '.agents\skills\cineframe-director'
@@ -79,3 +98,7 @@ Write-Host "[CineFrame Director — Global Self-Contained Install Complete]" -Fo
 Write-Host ("  Installed To : {0}" -f $TargetDir)
 Write-Host ("  Bundle Size  : {0:N2} MB (SKILL.md + 5 manuals + engine + scripts + vendor)" -f ($totalBytes / 1MB))
 Write-Host "  Status       : Active across all Antigravity workspaces on this device!" -ForegroundColor Cyan
+
+if ($TempExtractDir -and (Test-Path -LiteralPath $TempExtractDir)) {
+    Remove-Item -LiteralPath $TempExtractDir -Recurse -Force -ErrorAction SilentlyContinue
+}

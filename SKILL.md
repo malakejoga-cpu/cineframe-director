@@ -75,7 +75,7 @@ Resolve `<repo>` dynamically (never hardcode a user-specific desktop path):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File "<repo>/scripts/capture-qa-frames.ps1" -ProjectDir "<project>"
      ```
-     *(Pass `-Scene "scenes/03_mechanism.html"` to re-verify a single patched scene in isolation.)*
+     *(Pass `-Scene "scenes/03_mechanism.html"` to re-verify a single patched scene in isolation. On macOS/Linux, run `python3 "<repo>/scripts/render_chrome.py" --project "<project>" --mode qa`.)*
   2. Verify `0` errors in `<project>/out/qa-report.json` AND inspect every PNG in `<project>/out/qa-frames/` via `read_file` against the 7-Dimension Rubric.
 - **Exit Gate:** Mean score `>= 8.5/10`, zero dimension `< 8.0/10`, zero HUD overlaps or safe-zone breaches.
 
@@ -85,6 +85,7 @@ Resolve `<repo>` dynamically (never hardcode a user-specific desktop path):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File "<repo>/scripts/render-mp4.ps1" -ProjectDir "<project>" -OutputFile "<project>\out\final.mp4" -Fps 30
      ```
+     *(On macOS/Linux: `python3 "<repo>/scripts/render_chrome.py" --project "<project>" --mode render --fps 30`.)*
   2. Optional live Director Studio server (`BypassSandbox: true` if user opens in Chrome):
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File "<repo>/scripts/studio.ps1" -ProjectDir "<project>" -Port 8788

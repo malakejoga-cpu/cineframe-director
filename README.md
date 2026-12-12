@@ -2,22 +2,54 @@
 
 **CineFrame Director** (`Apache-2.0`) is an open-source **Antigravity AI Skill + Deterministic 3D/2.5D Video Engine** built for creating human-grade story explainers, investigative documentaries (*Fern*, *Lemmino*, *Vox*, *Kurzgesagt* craft), viral Shorts/Reels, and long-form YouTube videos—with **zero subject inconsistency**, **unlimited duration**, and **zero "AI-generated slop" aesthetics**.
 
+---
+
 ## Rendered Studio Showcases (100% Code-Driven Three.js + HyperFrames + GSAP)
 
-| kurz-cel Preset — Black Hole Formation | ern-noir Preset — Subsea Fiber & Shark EMF |
+| `kurz-cel` Preset — Black Hole Formation | `fern-noir` Preset — Subsea Fiber & Shark EMF |
 | :---: | :---: |
 | ![Black Hole Formation](./preview-black-hole.png) | ![Subsea Cable Cutaway](./preview-subsea-cable.png) |
 
 ---
 
-## Install on Any Device in 10 Seconds (Antigravity Global Skill)
+## For Antigravity / AI Agents — Automatic 1-Command Install (Zero `git` Required)
 
-1. Download **[cineframe-director-portable.zip](./cineframe-director-portable.zip)** from this repository (336 KB self-contained bundle with SKILL.md, all 5 stage manuals, engine/, scripts/, and endor/ Three.js + GSAP + Mp4Muxer offline).
-2. Extract and drop the **cineframe-director** folder into your global Antigravity skills directory:
-   - **Windows:** `C:\Users\<YourUsername>\.gemini\config\skills\cineframe-director` *(or run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-global-skill.ps1`)*
-   - **macOS / Linux:** `~/.gemini/config/skills/cineframe-director` *(or run `bash ./install-global-skill.sh`)*
+If a user gives you this repository URL (`https://github.com/malakejoga-cpu/cineframe-director`) and asks you to install the skill on their device, execute **one** command below (run outside sandbox if writing to `~/.gemini/config/skills` or downloading over HTTPS):
 
----
+### Windows (PowerShell 5.1+ — No `git`, `node`, `python`, or `ffmpeg` needed)
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = Join-Path $env:TEMP "cineframe-director-portable.zip"
+$tmp = Join-Path $env:TEMP "cineframe-director-extract"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/malakejoga-cpu/cineframe-director/main/cineframe-director-portable.zip" -OutFile $zip -UseBasicParsing
+[System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $tmp "cineframe-director\install-global-skill.ps1")
+Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
+```
+
+### macOS / Linux (`curl` + `python3` — No `git` needed)
+```bash
+curl -fsSL "https://raw.githubusercontent.com/malakejoga-cpu/cineframe-director/main/cineframe-director-portable.zip" -o /tmp/cineframe-director-portable.zip
+rm -rf /tmp/cineframe-director-extract
+python3 -m zipfile -e /tmp/cineframe-director-portable.zip /tmp/cineframe-director-extract
+bash /tmp/cineframe-director-extract/cineframe-director/install-global-skill.sh
+rm -rf /tmp/cineframe-director-portable.zip /tmp/cineframe-director-extract
+```
+
+### Alternative: `git clone` Install
+Both `install-global-skill.ps1` and `install-global-skill.sh` automatically unpack `cineframe-director-portable.zip` if `engine/` is not yet extracted next to them:
+```bash
+git clone https://github.com/malakejoga-cpu/cineframe-director.git
+cd cineframe-director
+# Windows: powershell -NoProfile -ExecutionPolicy Bypass -File .\install-global-skill.ps1
+# macOS/Linux: bash ./install-global-skill.sh
+```
+
+**Verification Check:** Confirm `~/.gemini/config/skills/cineframe-director/SKILL.md`, `references/`, `engine/`, `scripts/`, and `vendor/` exist. The skill activates automatically on the next turn across all Antigravity workspaces.
+
 ---
 
 ## Architectural Highlights
@@ -36,13 +68,13 @@
    - Normalizes narration to **`-14.0 LUFS`** (`-1.5 dBTP`), auto-ducks ambient score beds by **`-18 to -24 dB`** (`-20 dB` default) on voice activity, and hard-caps procedural stereo SFX peaks at **`-10 dB` relative to speech**.
 6. **Registry-First 2D Motion Graphics & Unlimited Streamed MP4 Render:**
    - Leverages `/hyperframes-registry` (`npx hyperframes catalog`) and built-in `CineFrameRegistry` blocks (`engine/cineframe-registry.js`) for 3D-projected leader-line callouts, kinetic stats, data charts, citations, and word-synced captions.
-   - Streams H.264 + AAC MP4 chunks directly to disk via WebCodecs + `Mp4Muxer.StreamTarget` (works out of the box on Windows with Chrome + PowerShell, and remains compatible with `npx hyperframes render`).
+   - Streams H.264 + AAC MP4 chunks directly to disk via WebCodecs + `Mp4Muxer.StreamTarget` (works zero-install on Windows with Chrome + PowerShell, cross-platform on macOS/Linux via `scripts/render_chrome.py`, and remains compatible with `npx hyperframes render`).
 
 ---
 
 ## Staged Orchestrator & Progressive Disclosure
 
-To eliminate instruction drift, `.agents/skills/cineframe-director/SKILL.md` (~90 lines) acts strictly as a **6-stage state machine** loading only the active stage's reference manual:
+To eliminate instruction drift, `SKILL.md` (~95 lines) acts strictly as a **6-stage state machine** loading only the active stage's reference manual:
 
 Stage | Loaded Reference Manual | Deterministic Tool / Output
 :--- | :--- | :---
@@ -50,34 +82,8 @@ Stage | Loaded Reference Manual | Deterministic Tool / Output
 **Stage 2** | `references/02-audio-manifest.md` | `scripts/generate-voiceover.ps1` (`tts_align_whisperx.py`) + `scripts/mix-soundtrack.ps1` (`mix_audio_ffmpeg.py`) -> `audio/master.wav` & `manifest.json`
 **Stage 3** | `references/03-three-deterministic.md` | `scenes/01_*.html` .. `0N_*.html` + master `index.html` (`CineFrame.bakeSimulation`)
 **Stage 4** | `references/04-gsap-hud-registry.md` | `CineFrameRegistry` / `/hyperframes-registry` HUD blocks + word-synced captions
-**Stage 5** | `references/05-anti-slop-rubric.md` | `scripts/capture-qa-frames.ps1` (`-Scene` single-scene patch loop) + 7-Dimension Multimodal Vision Rubric (`>= 8.5/10`)
-**Stage 6** | Master Export & Studio Delivery | `scripts/render-mp4.ps1` -> `out/final.mp4` + `scripts/studio.ps1` (`?captions=off` for **CaptionSpark Studio**)
-
----
-
-## Quick Start Commands (Windows Zero-Install)
-
-```powershell
-# 1. Generate narration + forced word timestamps (Kokoro-82M / Broadcast fallback)
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\generate-voiceover.ps1 -ProjectDir .\examples\subsea-cable-explainer
-
-# 2. Mix -14 LUFS narration + -20 dB VAD-ducked score + -10 dB capped procedural SFX
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\mix-soundtrack.ps1 -ProjectDir .\examples\subsea-cable-explainer
-
-# 3. Run Director Visual QA across all scenes (or pass -Scene "scenes/03_mechanism.html")
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-qa-frames.ps1 -ProjectDir .\examples\subsea-cable-explainer
-
-# 4. Render 1080p H.264 + AAC Master MP4
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\render-mp4.ps1 -ProjectDir .\examples\subsea-cable-explainer -Fps 30
-
-# 5. Launch Interactive CineFrame Director Studio in Chrome
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\studio.ps1 -ProjectDir .\examples\subsea-cable-explainer -Port 8788
-```
-
-To install `cineframe-director` globally across all Antigravity workspaces on your machine:
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install-global-skill.ps1
-```
+**Stage 5** | `references/05-anti-slop-rubric.md` | `scripts/capture-qa-frames.ps1` / `render_chrome.py --mode qa` + 7-Dimension Vision Rubric (`>= 8.5/10`)
+**Stage 6** | Master Export & Studio Delivery | `scripts/render-mp4.ps1` / `render_chrome.py --mode render` -> `out/final.mp4` + `studio.ps1`
 
 ---
 

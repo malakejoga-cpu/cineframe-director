@@ -1,0 +1,9 @@
+# Rendered video & heavy audio outputs inside example projects
+examples/*/out/
+examples/*/audio/*.wav
+
+# Temporary profiles
+tmp/
+*.tmp
+.DS_Store
+Thumbs.db

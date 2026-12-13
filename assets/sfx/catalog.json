@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0.0",
+  "sampleRate": 48000,
+  "sonicFamily": "cineframe-crystalline-d-minor",
+  "attackThresholdRelDbfs": -30.0,
+  "hybridRoutingPolicy": {
+    "proceduralIntents": ["ui_tick", "hud_lock"],
+    "catalogFirstIntents": ["impact", "riser", "whoosh_subtle", "ambience"],
+    "missingCueFallback": "elevenlabs_sound_generation_cached",
+    "requireVisibleEvent": true
+  },
+  "aliases": {
+    "hud-tick": "ui_tick",
+    "tick": "ui_tick",
+    "click": "ui_tick",
+    "sonar-ping": "hud_lock",
+    "data-pulse": "hud_lock",
+    "confirm": "hud_lock",
+    "reticle-lock": "hud_lock",
+    "riser-tension": "riser",
+    "swell": "riser",
+    "sub-boom": "impact",
+    "boom": "impact",
+    "slam": "impact",
+    "sting": "impact",
+    "whoosh-pan": "whoosh_subtle",
+    "whoosh": "whoosh_subtle",
+    "swish": "whoosh_subtle",
+    "room-tone": "ambience",
+    "drone": "ambience"
+  },
+  "intents": {
+    "ui_tick": {
+      "routing": "procedural",
+      "sonicFamily": "cineframe-crystalline-d-minor",
+      "defaultGain": 0.52,
+      "defaultDurationSec": 0.055,
+      "bedAutomationDb": 0.0,
+      "fallbackFile": "assets/sfx/ui_tick/ui_tick_crystal.wav",
+      "description": "Cohesive micro-crystalline telemetry tick (D6/A6 glass transient) for counters and leader-lines"
+    },
+    "hud_lock": {
+      "routing": "procedural",
+      "sonicFamily": "cineframe-crystalline-d-minor",
+      "defaultGain": 0.58,
+      "defaultDurationSec": 0.145,
+      "bedAutomationDb": 0.0,
+      "fallbackFile": "assets/sfx/hud_lock/hud_lock_confirm.wav",
+      "description": "Cohesive two-step D6->A6 harmonic reticle lock-on confirm in the same family as ui_tick"
+    },
+    "riser": {
+      "routing": "catalog",
+      "file": "assets/sfx/riser/tension_riser_swell.wav",
+      "defaultGain": 0.66,
+      "defaultDurationSec": 1.50,
+      "bedAutomationDb": -4.5,
+      "preRevealDipDb": -4.0,
+      "elevenlabsPrompt": "Subtle dark documentary cinematic tension riser swell, clean analog sub-harmonic filter sweep, no harsh distortion",
+      "description": "Physical/analog tension riser leading into a cut or structural reveal"
+    },
+    "impact": {
+      "routing": "catalog",
+      "file": "assets/sfx/impact/cinematic_sub_impact.wav",
+      "defaultGain": 0.82,
+      "defaultDurationSec": 1.25,
+      "bedAutomationDb": -5.0,
+      "preRevealDipDb": -5.0,
+      "elevenlabsPrompt": "Deep forensic documentary cinematic sub-bass impact hit with subtle pre-whoosh air transient and warm decay",
+      "description": "Physical sub-bass documentary reveal impact with pre-transient windup aligned to visual contact frame"
+    },
+    "whoosh_subtle": {
+      "routing": "catalog",
+      "file": "assets/sfx/whoosh_subtle/lens_whoosh_subtle.wav",
+      "defaultGain": 0.64,
+      "defaultDurationSec": 0.58,
+      "bedAutomationDb": -3.0,
+      "preRevealDipDb": -3.5,
+      "elevenlabsPrompt": "Subtle editorial camera lens air whoosh transition, soft felt low-mid movement, clean documentary foley",
+      "description": "Soft physical air displacement for fast dolly moves, cutaway peels, and lens whip-cuts"
+    },
+    "ambience": {
+      "routing": "catalog",
+      "file": "assets/sfx/ambience/dark_room_ambience.wav",
+      "defaultGain": 0.36,
+      "defaultDurationSec": 2.40,
+      "bedAutomationDb": 0.0,
+      "elevenlabsPrompt": "Subtle deep investigative war-room and abyssal air room-tone ambience, warm low texture",
+      "description": "Environmental spatial room-tone bed texture"
+    }
+  }
+}

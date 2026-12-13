@@ -10,6 +10,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -62,7 +63,24 @@ try {
         }
     }
     if (Test-Path -LiteralPath $OutputZip) { Remove-Item -LiteralPath $OutputZip -Force }
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($BundleStage, $OutputZip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
+    # Write every ZIP entry with strict POSIX forward slashes ('/') so Windows .NET ZipFile,
+    # macOS/Linux `unzip`, and `python3 -m zipfile -e` all extract subdirectories identically!
+    $zipArchive = [System.IO.Compression.ZipFile]::Open($OutputZip, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $allStagedFiles = Get-ChildItem -LiteralPath $BundleStage -Recurse -File | Sort-Object FullName
+        foreach ($sf in $allStagedFiles) {
+            $relInside = $sf.FullName.Substring($BundleStage.Length).TrimStart('\', '/') -replace '\\', '/'
+            $posixEntryName = "cineframe-director/$relInside"
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $zipArchive,
+                $sf.FullName,
+                $posixEntryName,
+                [System.IO.Compression.CompressionLevel]::Optimal
+            )
+        }
+    } finally {
+        $zipArchive.Dispose()
+    }
 
     $DistZip = Join-Path $RepoRoot "dist\cineframe-director-portable.zip"
     New-Item -ItemType Directory -Path (Split-Path -Parent $DistZip) -Force | Out-Null
